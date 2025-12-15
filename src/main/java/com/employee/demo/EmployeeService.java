@@ -10,6 +10,7 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import com.employee.demo.dto.EmployeeRequestDto;
 import com.employee.demo.dto.EmployeeResponseDto;
+import com.employee.demo.dto.EmployeeResponseV2Dto;
 import com.employee.demo.mapper.EmployeeMapper;
 
  
@@ -93,4 +94,32 @@ public void deleteEmployee(Long id) {
             .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id " + id));
     repository.delete(emp);
 }
+public EmployeeResponseV2Dto saveEmployeeV2(EmployeeRequestDto dto) {
+    Employee emp = mapper.toEntity(dto);
+    return mapper.toV2Response(repository.save(emp));
+}
+
+public List<EmployeeResponseV2Dto> getAllEmployeesV2() {
+    return repository.findAll().stream()
+                     .map(mapper::toV2Response)
+                     .toList();
+}
+
+public EmployeeResponseV2Dto getEmployeeByIdV2(Long id) {
+    Employee emp = repository.findById(id)
+       .orElseThrow(() -> new ResourceNotFoundException("Employee not found " + id));
+    return mapper.toV2Response(emp);
+}
+
+public EmployeeResponseV2Dto updateEmployeeV2(Long id, EmployeeRequestDto dto) {
+    Employee emp = repository.findById(id)
+       .orElseThrow(() -> new ResourceNotFoundException("Employee not found " + id));
+
+    emp.setName(dto.getName());
+    emp.setDepartment(dto.getDepartment());
+    emp.setSalary(dto.getSalary());
+
+    return mapper.toV2Response(repository.save(emp));
+}
+
 }
